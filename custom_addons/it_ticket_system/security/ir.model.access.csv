@@ -1,0 +1,15 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_it_helpdesk_ticket_user,it.helpdesk.ticket user,model_it_helpdesk_ticket,base.group_user,1,1,1,0
+access_it_helpdesk_ticket_admin,it.helpdesk.ticket admin,model_it_helpdesk_ticket,base.group_system,1,1,1,1
+access_it_ticket_category_user,it.ticket.category user,model_it_ticket_category,base.group_user,1,0,0,0
+access_it_ticket_category_admin,it.ticket.category admin,model_it_ticket_category,base.group_system,1,1,1,1
+access_it_ticket_tag_user,it.ticket.tag user,model_it_ticket_tag,base.group_user,1,0,0,0
+access_it_ticket_tag_admin,it.ticket.tag admin,model_it_ticket_tag,base.group_system,1,1,1,1
+access_it_ticket_team_user,it.ticket.team user,model_it_ticket_team,base.group_user,1,0,0,0
+access_it_ticket_team_admin,it.ticket.team admin,model_it_ticket_team,base.group_system,1,1,1,1
+access_it_ticket_sla_user,it.ticket.sla user,model_it_ticket_sla,base.group_user,1,0,0,0
+access_it_ticket_sla_admin,it.ticket.sla admin,model_it_ticket_sla,base.group_system,1,1,1,1
+access_it_ticket_routing_rule_user,it.ticket.routing.rule user,model_it_ticket_routing_rule,base.group_user,1,0,0,0
+access_it_ticket_routing_rule_admin,it.ticket.routing.rule admin,model_it_ticket_routing_rule,base.group_system,1,1,1,1
+access_it_ticket_holiday_user,it.ticket.holiday user,model_it_ticket_holiday,base.group_user,1,0,0,0
+access_it_ticket_holiday_admin,it.ticket.holiday admin,model_it_ticket_holiday,base.group_system,1,1,1,1

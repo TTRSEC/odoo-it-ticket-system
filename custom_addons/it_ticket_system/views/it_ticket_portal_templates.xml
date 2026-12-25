@@ -1,0 +1,725 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="portal_layout">
+        <html>
+            <head>
+                <meta charset="utf-8"/>
+                <meta name="viewport" content="width=device-width, initial-scale=1"/>
+                <title t-esc="page_title or 'IT Talepleri'"/>
+                <link rel="preconnect" href="https://fonts.googleapis.com"/>
+                <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="crossorigin"/>
+                <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
+                <style>
+                    :root {
+                        --bg: #f3f5f4;
+                        --surface: #ffffff;
+                        --text: #102018;
+                        --muted: #597066;
+                        --line: #dce4df;
+                        --brand: #007a78;
+                        --brand-dark: #005f5d;
+                        --warn: #d35f00;
+                        --danger: #b42318;
+                        --ok: #1f7a1f;
+                        --radius: 16px;
+                    }
+                    * { box-sizing: border-box; }
+                    body {
+                        margin: 0;
+                        font-family: "Space Grotesk", "Segoe UI", sans-serif;
+                        background: radial-gradient(circle at 0 0, #d8ece9 0, transparent 40%), var(--bg);
+                        color: var(--text);
+                    }
+                    .shell {
+                        max-width: 1200px;
+                        margin: 0 auto;
+                        padding: 24px 16px 40px;
+                    }
+                    .topbar {
+                        background: linear-gradient(135deg, #0e3a38, #095050);
+                        color: #fff;
+                        border-radius: var(--radius);
+                        padding: 20px;
+                        display: flex;
+                        gap: 18px;
+                        justify-content: space-between;
+                        flex-wrap: wrap;
+                    }
+                    .title { margin: 0; font-size: 1.5rem; }
+                    .subtitle { margin: 6px 0 0; color: #d1e8e5; font-size: .95rem; }
+                    .nav {
+                        margin-top: 14px;
+                        display: flex;
+                        gap: 8px;
+                        flex-wrap: wrap;
+                    }
+                    .nav a {
+                        text-decoration: none;
+                        color: #e4f7f4;
+                        background: rgba(255, 255, 255, .12);
+                        border: 1px solid rgba(255, 255, 255, .16);
+                        padding: 8px 12px;
+                        border-radius: 999px;
+                        font-size: .9rem;
+                    }
+                    .stats {
+                        display: grid;
+                        grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+                        gap: 8px;
+                        width: 100%;
+                        max-width: 380px;
+                    }
+                    .stat {
+                        background: rgba(255, 255, 255, .12);
+                        border: 1px solid rgba(255, 255, 255, .16);
+                        border-radius: 12px;
+                        padding: 10px;
+                    }
+                    .stat .v { font-size: 1.2rem; font-weight: 700; line-height: 1.1; }
+                    .stat .l { font-size: .75rem; color: #d1e8e5; text-transform: uppercase; }
+                    .content { margin-top: 18px; display: grid; gap: 14px; }
+                    .card {
+                        background: var(--surface);
+                        border: 1px solid var(--line);
+                        border-radius: var(--radius);
+                        padding: 16px;
+                    }
+                    .card h2, .card h3 { margin: 0 0 10px; }
+                    .grid-2 {
+                        display: grid;
+                        grid-template-columns: 2fr 1fr;
+                        gap: 14px;
+                    }
+                    .ticket-table {
+                        width: 100%;
+                        border-collapse: collapse;
+                        font-size: .93rem;
+                    }
+                    .ticket-table th, .ticket-table td {
+                        border-bottom: 1px solid var(--line);
+                        padding: 10px 8px;
+                        text-align: left;
+                    }
+                    .ticket-table th { color: var(--muted); font-weight: 500; font-size: .82rem; text-transform: uppercase; }
+                    .badge {
+                        display: inline-block;
+                        border-radius: 999px;
+                        padding: 3px 9px;
+                        font-size: .75rem;
+                        font-weight: 700;
+                    }
+                    .b-ok { background: #ddf7dd; color: var(--ok); }
+                    .b-warn { background: #ffe8d2; color: var(--warn); }
+                    .b-danger { background: #ffe2df; color: var(--danger); }
+                    .b-muted { background: #edf2ef; color: #486056; }
+                    .filter-grid {
+                        display: grid;
+                        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+                        gap: 8px;
+                    }
+                    input, select, textarea, button {
+                        width: 100%;
+                        border: 1px solid var(--line);
+                        border-radius: 10px;
+                        padding: 9px 10px;
+                        font: inherit;
+                        color: inherit;
+                        background: #fff;
+                    }
+                    input[type="checkbox"] {
+                        width: auto;
+                        padding: 0;
+                        border: 0;
+                    }
+                    button, .btn {
+                        cursor: pointer;
+                        text-decoration: none;
+                        display: inline-block;
+                        width: auto;
+                    }
+                    .btn-primary {
+                        background: var(--brand);
+                        color: #fff;
+                        border-color: var(--brand);
+                    }
+                    .btn-primary:hover { background: var(--brand-dark); }
+                    .btn-secondary { background: #f5f7f6; color: #21342b; }
+                    .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+                    .mini-grid {
+                        display: grid;
+                        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+                        gap: 8px;
+                    }
+                    .muted { color: var(--muted); }
+                    .pagination {
+                        margin-top: 12px;
+                        display: flex;
+                        justify-content: flex-end;
+                        gap: 8px;
+                    }
+                    .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+                    @media (max-width: 920px) {
+                        .grid-2 { grid-template-columns: 1fr; }
+                    }
+                </style>
+            </head>
+            <body>
+                <div class="shell">
+                    <div class="topbar">
+                        <div>
+                            <h1 class="title"><t t-esc="page_title or 'IT Talepleri'"/></h1>
+                            <p class="subtitle">Talep operasyonlari, SLA ve ekip yonetimi tek yerde.</p>
+                            <div class="nav">
+                                <a href="/it">Panel</a>
+                                <a href="/it/tickets">Talepler</a>
+                                <a href="/it/tickets/new">Yeni Talep</a>
+                                <a t-if="is_admin" href="/it/teams">Ekipler</a>
+                                <a t-if="is_admin" href="/it/categories">Kategoriler</a>
+                                <a t-if="is_admin" href="/it/tags">Etiketler</a>
+                                <a t-if="is_admin" href="/it/sla">SLA</a>
+                                <a t-if="is_admin" href="/it/users">Kullanıcılar</a>
+                            </div>
+                        </div>
+                        <div class="stats">
+                            <div class="stat"><div class="v"><t t-esc="open_count"/></div><div class="l">Açık</div></div>
+                            <div class="stat"><div class="v"><t t-esc="assigned_count"/></div><div class="l">Atanan</div></div>
+                            <div class="stat"><div class="v"><t t-esc="my_count"/></div><div class="l">Benim</div></div>
+                            <div class="stat"><div class="v"><t t-esc="overdue_count"/></div><div class="l">Geciken</div></div>
+                        </div>
+                    </div>
+                    <div class="content">
+                        <t t-out="0"/>
+                    </div>
+                </div>
+            </body>
+        </html>
+    </template>
+
+        <template id="portal_dashboard">
+        <t t-call="it_ticket_system.portal_layout">
+            <t t-set="page_title" t-value="'IT Operasyon Paneli' if is_it_staff else 'Müşteri Talep Paneli'"/>
+            <style>
+                .hero-grid { display: grid; grid-template-columns: 1.8fr 1fr; gap: 10px; }
+                .hero-card {
+                    border-radius: 16px;
+                    padding: 14px;
+                    border: 1px solid #cbd7e5;
+                    background:
+                        radial-gradient(circle at 8% 8%, rgba(24, 96, 176, .18), transparent 42%),
+                        linear-gradient(140deg, #fbfdff, #edf4ff);
+                }
+                .hero-title { margin: 0 0 4px; font-size: 1.35rem; }
+                .hero-sub { margin: 0; color: #4b6078; }
+                .kpi-row {
+                    display: grid;
+                    gap: 6px;
+                    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+                    margin-top: 10px;
+                }
+                .kpi {
+                    border: 1px solid #d7e2ef;
+                    background: #fff;
+                    border-radius: 12px;
+                    padding: 8px 10px;
+                }
+                .kpi .kpi-v { font-weight: 700; font-size: 1.2rem; }
+                .kpi .kpi-l { color: #5a6f88; font-size: .72rem; text-transform: uppercase; }
+                .bar-wrap { margin-top: 6px; }
+                .bar-head { display: flex; justify-content: space-between; font-size: .82rem; color: #4b6079; }
+                .bar-track { margin-top: 5px; background: #e8eef6; border-radius: 999px; height: 8px; overflow: hidden; }
+                .bar-fill { height: 8px; border-radius: 999px; background: linear-gradient(90deg, #1d5fb3, #1f8ad6); }
+                .state-grid { display: grid; gap: 6px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+                .state-chip {
+                    border: 1px solid #d8e1ed;
+                    border-radius: 10px;
+                    padding: 6px 8px;
+                    background: #fff;
+                }
+                .state-chip .n { font-size: 1rem; font-weight: 700; }
+                .state-chip .t { font-size: .7rem; color: #627995; text-transform: uppercase; }
+                .risk-list { display: grid; gap: 6px; }
+                .risk-item {
+                    border: 1px solid #dde6f2;
+                    border-radius: 10px;
+                    padding: 8px 9px;
+                    background: #fff;
+                    display: flex;
+                    justify-content: space-between;
+                    gap: 8px;
+                    align-items: center;
+                }
+                .risk-main a { font-weight: 600; color: #102f54; text-decoration: none; }
+                .risk-sub { color: #5d7390; font-size: .8rem; }
+                .team-grid { display: grid; gap: 6px; }
+                .team-row {
+                    border: 1px solid #d8e2ee;
+                    border-radius: 10px;
+                    padding: 8px 9px;
+                    background: #fff;
+                    display: grid;
+                    grid-template-columns: 2fr 1fr 1fr 1fr auto;
+                    gap: 6px;
+                    align-items: center;
+                    font-size: .84rem;
+                }
+                .health-dot { width: 10px; height: 10px; border-radius: 999px; display: inline-block; }
+                .h-ok { background: #1f7a1f; }
+                .h-warn { background: #d35f00; }
+                .h-risk { background: #b42318; }
+                .availability {
+                    margin-top: 10px;
+                    padding-top: 8px;
+                    border-top: 1px solid #dde6f2;
+                }
+                .availability .row {
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                    gap: 8px;
+                    margin-bottom: 6px;
+                }
+                .card h2, .card h3 { margin-bottom: 8px; }
+                @media (max-width: 920px) {
+                    .hero-grid { grid-template-columns: 1fr; }
+                    .state-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+                    .team-row { grid-template-columns: 1fr 1fr 1fr; }
+                }
+            </style>
+
+            <div class="hero-grid">
+                <div class="hero-card">
+                    <h2 class="hero-title"><t t-esc="'Operasyon Özeti' if is_it_staff else 'Destek Özetim'"/></h2>
+                    <p class="hero-sub">
+                        <t t-esc="'Kuyruk, SLA ve ekip görünürlüğünü canlı izleyin.' if is_it_staff else 'Taleplerinizi ve çözüm sürecini tek yerden takip edin.'"/>
+                    </p>
+                    <div class="kpi-row" t-if="is_it_staff">
+                        <div class="kpi"><div class="kpi-v"><t t-esc="total_count"/></div><div class="kpi-l">Kuyruk Boyutu</div></div>
+                        <div class="kpi"><div class="kpi-v"><t t-esc="critical_count"/></div><div class="kpi-l">Kritik</div></div>
+                        <div class="kpi"><div class="kpi-v"><t t-esc="unassigned_count"/></div><div class="kpi-l">Atanmamış</div></div>
+                        <div class="kpi"><div class="kpi-v"><t t-esc="sla_failed_count"/> / <t t-esc="sla_at_risk_count"/></div><div class="kpi-l">SLA İhlal / Risk</div></div>
+                        <div class="kpi"><div class="kpi-v"><t t-esc="resolved_today_count"/></div><div class="kpi-l">Bugün Çözülen</div></div>
+                    </div>
+                    <div class="kpi-row" t-if="not is_it_staff">
+                        <div class="kpi"><div class="kpi-v"><t t-esc="total_count"/></div><div class="kpi-l">Taleplerim</div></div>
+                        <div class="kpi"><div class="kpi-v"><t t-esc="my_open_count"/></div><div class="kpi-l">Açık</div></div>
+                        <div class="kpi"><div class="kpi-v"><t t-esc="my_resolved_count"/></div><div class="kpi-l">Çözülen</div></div>
+                        <div class="kpi"><div class="kpi-v"><t t-esc="overdue_count"/></div><div class="kpi-l">Geciken</div></div>
+                    </div>
+                    <div class="bar-wrap">
+                        <div class="bar-head">
+                            <span>Tamamlama Oranı</span>
+                            <strong><t t-esc="completion_rate"/>%</strong>
+                        </div>
+                        <div class="bar-track"><div class="bar-fill" t-att-style="'width:{}%'.format(completion_rate)"/></div>
+                    </div>
+                </div>
+                <div class="card" style="padding:12px;">
+                    <h3>İş Akışı Durumu</h3>
+                    <p t-if="availability_status == 'updated'" class="badge b-ok">Müsaitlik güncellendi.</p>
+                    <p t-if="availability_status == 'error'" class="badge b-danger">Müsaitlik güncellenemedi.</p>
+                    <div class="state-grid">
+                        <div class="state-chip"><div class="n"><t t-esc="state_counts.get('new', 0)"/></div><div class="t">New</div></div>
+                        <div class="state-chip"><div class="n"><t t-esc="state_counts.get('in_progress', 0)"/></div><div class="t">In Progress</div></div>
+                        <div class="state-chip"><div class="n"><t t-esc="state_counts.get('waiting', 0)"/></div><div class="t">Waiting</div></div>
+                        <div class="state-chip"><div class="n"><t t-esc="state_counts.get('resolved', 0)"/></div><div class="t">Resolved</div></div>
+                        <div class="state-chip"><div class="n"><t t-esc="state_counts.get('closed', 0)"/></div><div class="t">Closed</div></div>
+                        <div class="state-chip"><div class="n"><t t-esc="state_counts.get('cancelled', 0)"/></div><div class="t">İptal</div></div>
+                    </div>
+                    <div class="availability" t-if="is_it_staff and not is_admin">
+                        <div class="row">
+                            <strong>Müsaitlik Durumum</strong>
+                            <span t-att-class="'badge b-ok' if user.it_available else 'badge b-warn'">
+                                <t t-esc="'Müsait' if user.it_available else 'Meşgul'"/>
+                            </span>
+                        </div>
+                        <form method="post" action="/it/me/availability" class="actions">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                            <input type="hidden" name="it_available" t-att-value="'0' if user.it_available else '1'"/>
+                            <button type="submit" t-att-class="'btn btn-secondary' if user.it_available else 'btn btn-primary'">
+                                <t t-esc="'Meşgul Yap' if user.it_available else 'Müsait Yap'"/>
+                            </button>
+                        </form>
+                    </div>
+                    <div class="actions" style="margin-top:8px;">
+                        <a href="/it/tickets" class="btn btn-secondary">Kuyruk</a>
+                        <a href="/it/tickets/new" class="btn btn-primary">Yeni Talep</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div class="card" style="padding:12px;">
+                    <h2><t t-esc="'Öncelikli Kuyruk' if is_it_staff else 'Aktif Taleplerim'"/></h2>
+                    <div class="risk-list" t-if="top_attention_tickets">
+                        <div class="risk-item" t-foreach="top_attention_tickets" t-as="ticket">
+                            <div class="risk-main">
+                                <a t-att-href="'/it/tickets/%s' % ticket.id"><t t-esc="ticket.ticket_number"/> - <t t-esc="ticket.name"/></a>
+                                <div class="risk-sub">
+                                    <t t-esc="ticket.team_id.name if ticket.team_id else 'Ekip Yok'"/> |
+                                    <t t-esc="ticket.state"/> |
+                                    <t t-esc="ticket.deadline or 'Son tarih yok'"/>
+                                </div>
+                            </div>
+                            <div>
+                                <span t-if="ticket.sla_status == 'failed'" class="badge b-danger">SLA İhlal</span>
+                                <span t-elif="ticket.sla_status == 'at_risk'" class="badge b-warn">SLA Risk</span>
+                                <span t-elif="ticket.is_overdue" class="badge b-danger">Gecikmiş</span>
+                                <span t-else="" class="badge b-muted"><t t-esc="ticket.priority"/></span>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="muted" t-else="">Su an oncelikli talep yok.</p>
+                </div>
+                <div class="card" style="padding:12px;">
+                    <h2><t t-esc="'Ekip Durumu' if is_it_staff else 'Son Talepler'"/></h2>
+                    <div class="team-grid" t-if="is_it_staff and team_snapshots">
+                        <div class="team-row" t-foreach="team_snapshots" t-as="team_row">
+                            <strong><t t-esc="team_row.get('name')"/></strong>
+                            <span>Açık: <t t-esc="team_row.get('open')"/></span>
+                            <span>Atanmamış: <t t-esc="team_row.get('unassigned')"/></span>
+                            <span>Geciken: <t t-esc="team_row.get('overdue')"/></span>
+                            <span t-att-class="'health-dot h-risk' if team_row.get('health') == 'risk' else ('health-dot h-warn' if team_row.get('health') == 'warn' else 'health-dot h-ok')"/>
+                        </div>
+                    </div>
+                    <table class="ticket-table" t-if="not is_it_staff or (is_it_staff and not team_snapshots)">
+                        <thead>
+                            <tr>
+                                <th>Talep</th>
+                                <th>Durum</th>
+                                <th>Güncelleme</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr t-foreach="recent_tickets" t-as="ticket">
+                                <td><a t-att-href="'/it/tickets/%s' % ticket.id"><t t-esc="ticket.ticket_number"/> - <t t-esc="ticket.name"/></a></td>
+                                <td><span class="badge b-muted"><t t-esc="ticket.state"/></span></td>
+                                <td><t t-esc="ticket.write_date"/></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <template id="portal_ticket_list">
+        <t t-call="it_ticket_system.portal_layout">
+            <t t-set="page_title" t-value="'Talep Listesi'"/>
+            <div class="card">
+                <form method="get" action="/it/tickets" class="filter-grid">
+                    <input type="text" name="search" placeholder="Başlık veya numara ara" t-att-value="search"/>
+                    <select name="view">
+                        <option value="all" t-att-selected="view == 'all'">All</option>
+                        <option value="open" t-att-selected="view == 'open'">Açık</option>
+                        <option value="mine" t-att-selected="view == 'mine'">Benim</option>
+                        <option value="assigned" t-att-selected="view == 'assigned'">Bana Atanan</option>
+                    </select>
+                    <select name="state">
+                        <option value="" t-att-selected="not state">Durum (Tüm)</option>
+                        <option value="new" t-att-selected="state == 'new'">New</option>
+                        <option value="in_progress" t-att-selected="state == 'in_progress'">In Progress</option>
+                        <option value="waiting" t-att-selected="state == 'waiting'">Waiting</option>
+                        <option value="resolved" t-att-selected="state == 'resolved'">Resolved</option>
+                        <option value="closed" t-att-selected="state == 'closed'">Closed</option>
+                        <option value="cancelled" t-att-selected="state == 'cancelled'">İptal</option>
+                    </select>
+                    <select name="severity">
+                        <option value="" t-att-selected="not severity">Önem (Tüm)</option>
+                        <option value="low" t-att-selected="severity == 'low'">Low</option>
+                        <option value="medium" t-att-selected="severity == 'medium'">Medium</option>
+                        <option value="high" t-att-selected="severity == 'high'">High</option>
+                        <option value="critical" t-att-selected="severity == 'critical'">Critical</option>
+                    </select>
+                    <select name="priority">
+                        <option value="" t-att-selected="not priority">Öncelik (Tüm)</option>
+                        <option value="0" t-att-selected="priority == '0'">Normal</option>
+                        <option value="1" t-att-selected="priority == '1'">Low</option>
+                        <option value="2" t-att-selected="priority == '2'">High</option>
+                        <option value="3" t-att-selected="priority == '3'">Urgent</option>
+                    </select>
+                    <select name="team_id">
+                        <option value="" t-att-selected="not team_id">Ekip (Tüm)</option>
+                        <option t-foreach="teams" t-as="team" t-att-value="team.id" t-att-selected="team_id == ('%s' % team.id)">
+                            <t t-esc="team.name"/>
+                        </option>
+                    </select>
+                    <button type="submit" class="btn-primary">Filtrele</button>
+                </form>
+            </div>
+            <div class="card">
+                <table class="ticket-table">
+                    <thead>
+                        <tr>
+                            <th>Talep</th>
+                            <th>Ekip</th>
+                            <th>Durum</th>
+                            <th>Öncelik</th>
+                            <th>Son Tarih</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr t-foreach="tickets" t-as="ticket">
+                            <td><a t-att-href="'/it/tickets/%s' % ticket.id"><t t-esc="ticket.ticket_number"/> - <t t-esc="ticket.name"/></a></td>
+                            <td><t t-esc="ticket.team_id.name if ticket.team_id else '-'"/></td>
+                            <td><span class="badge b-muted"><t t-esc="ticket.state"/></span></td>
+                            <td><t t-esc="ticket.priority"/></td>
+                            <td><t t-esc="ticket.deadline or '-'"/></td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div class="pagination">
+                    <a t-if="has_prev" class="btn btn-secondary" t-att-href="'/it/tickets?page=%s' % (page - 1)">Önceki</a>
+                    <span class="muted">Page <t t-esc="page"/></span>
+                    <a t-if="has_next" class="btn btn-secondary" t-att-href="'/it/tickets?page=%s' % (page + 1)">Sonraki</a>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <template id="portal_ticket_form">
+        <t t-call="it_ticket_system.portal_layout">
+            <t t-set="page_title" t-value="'Talep Oluştur'"/>
+            <div class="card">
+                <h2>Yeni Talep</h2>
+                <p t-if="error_message" class="badge b-danger"><t t-esc="error_message"/></p>
+                <form method="post" action="/it/tickets/create" enctype="multipart/form-data">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <div class="filter-grid">
+                        <input type="text" name="name" placeholder="Başlık" required="required"/>
+                        <select name="category_id">
+                            <option value="">Kategori</option>
+                            <option t-foreach="categories" t-as="category" t-att-value="category.id"><t t-esc="category.name"/></option>
+                        </select>
+                        <select name="team_id">
+                            <option value="">Ekip</option>
+                            <option t-foreach="teams" t-as="team" t-att-value="team.id"><t t-esc="team.name"/></option>
+                        </select>
+                        <select name="severity">
+                            <option value="low">Low</option>
+                            <option value="medium" selected="selected">Medium</option>
+                            <option value="high">High</option>
+                            <option value="critical">Critical</option>
+                        </select>
+                        <select name="priority">
+                            <option value="0" selected="selected">Normal</option>
+                            <option value="1">Low</option>
+                            <option value="2">High</option>
+                            <option value="3">Urgent</option>
+                        </select>
+                    </div>
+                    <div style="margin-top:10px;">
+                        <label class="muted" for="tag_ids">Etiketler</label>
+                        <select id="tag_ids" name="tag_ids" multiple="multiple" size="5">
+                            <option t-foreach="tags" t-as="tag" t-att-value="tag.id"><t t-esc="tag.name"/></option>
+                        </select>
+                    </div>
+                    <div style="margin-top:10px;">
+                        <textarea rows="8" name="description" placeholder="Sorunu açıklayın..."></textarea>
+                    </div>
+                    <div style="margin-top:10px;">
+                        <label class="muted" for="attachments">Ek Dosyalar (10MB, png/jpg/pdf/doc/xls/txt/log)</label>
+                        <input id="attachments" type="file" name="attachments" multiple="multiple"/>
+                    </div>
+                    <div class="actions" style="margin-top:10px;">
+                        <button type="submit" class="btn btn-primary">Oluştur</button>
+                        <a href="/it/tickets" class="btn btn-secondary">İptal</a>
+                    </div>
+                </form>
+            </div>
+        </t>
+    </template>
+
+    <template id="portal_ticket_detail">
+        <t t-call="it_ticket_system.portal_layout">
+            <t t-set="page_title" t-value="'Talep %s' % ticket.ticket_number"/>
+            <div class="grid-2">
+                <div class="card">
+                    <h2><t t-esc="ticket.ticket_number"/> - <t t-esc="ticket.name"/></h2>
+                    <p><strong>Durum:</strong> <span class="badge b-muted"><t t-esc="ticket.state"/></span></p>
+                    <p><strong>Önem:</strong> <t t-esc="ticket.severity"/> | <strong>Öncelik:</strong> <t t-esc="ticket.priority"/></p>
+                    <p><strong>Talep Eden:</strong> <t t-esc="ticket.requester_id.name"/></p>
+                    <p><strong>Atanan:</strong> <t t-esc="ticket.assigned_it_user_id.name if ticket.assigned_it_user_id else '-'"/></p>
+                    <p><strong>Ekip:</strong> <t t-esc="ticket.team_id.name if ticket.team_id else '-'"/></p>
+                    <p><strong>Kategori:</strong> <t t-esc="ticket.category_id.name if ticket.category_id else '-'"/></p>
+                    <p><strong>Son Tarih:</strong> <t t-esc="ticket.deadline or '-'"/></p>
+                    <p><strong>SLA:</strong> <t t-esc="ticket.sla_status or '-'"/></p>
+                    <div class="card" style="margin-top:10px; padding:12px;">
+                        <h3>Açıklama</h3>
+                        <div t-raw="ticket.description or '-'"/>
+                    </div>
+                    <div class="card" style="margin-top:10px; padding:12px;">
+                        <h3>Yorumlar</h3>
+                        <p t-if="not messages" class="muted">Henüz yorum yok.</p>
+                        <div t-foreach="messages" t-as="msg" style="border-bottom:1px solid #e5e7eb; padding:8px 0;">
+                            <div class="muted">
+                                <strong><t t-esc="msg.author_id.name or '-'"/></strong>
+                                <span> • </span>
+                                <t t-esc="msg.date"/>
+                            </div>
+                            <div t-raw="msg.body or ''"/>
+                        </div>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3>İşlemler</h3>
+                    <div class="actions">
+                        <form t-if="'start' in allowed_actions" method="post" t-att-action="'/it/tickets/%s/state' % ticket.id">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                            <input type="hidden" name="action" value="start"/>
+                            <button type="submit" class="btn btn-secondary">Start</button>
+                        </form>
+                        <form t-if="'wait' in allowed_actions" method="post" t-att-action="'/it/tickets/%s/state' % ticket.id">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                            <input type="hidden" name="action" value="wait"/>
+                            <button type="submit" class="btn btn-secondary">Wait</button>
+                        </form>
+                        <form t-if="'resolve' in allowed_actions" method="post" t-att-action="'/it/tickets/%s/state' % ticket.id">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                            <input type="hidden" name="action" value="resolve"/>
+                            <button type="submit" class="btn btn-primary">Resolve</button>
+                        </form>
+                        <form t-if="'close' in allowed_actions" method="post" t-att-action="'/it/tickets/%s/state' % ticket.id">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                            <input type="hidden" name="action" value="close"/>
+                            <button type="submit" class="btn btn-secondary">Close</button>
+                        </form>
+                        <form t-if="'cancel' in allowed_actions" method="post" t-att-action="'/it/tickets/%s/state' % ticket.id">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                            <input type="hidden" name="action" value="cancel"/>
+                            <button type="submit" class="btn btn-secondary">İptal Et</button>
+                        </form>
+                        <form t-if="'reopen' in allowed_actions" method="post" t-att-action="'/it/tickets/%s/state' % ticket.id">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                            <input type="hidden" name="action" value="reopen"/>
+                            <button type="submit" class="btn btn-primary">Reopen</button>
+                        </form>
+                    </div>
+                    <div style="margin-top:10px;">
+                        <a class="btn btn-secondary" t-att-href="'/odoo/action-it_ticket_system.action_it_helpdesk_tickets/%s' % ticket.id">Backend'de Aç</a>
+                    </div>
+                    <div class="card" style="margin-top:10px; padding:12px;">
+                        <h3>Public Yorum Ekle</h3>
+                        <p t-if="comment_error" class="badge b-danger"><t t-esc="comment_error"/></p>
+                        <form method="post" t-att-action="'/it/tickets/%s/comment' % ticket.id" enctype="multipart/form-data">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                            <textarea name="comment" rows="4" placeholder="Kullanıcıya görünecek yorum..." required="required"/>
+                            <div style="margin-top:8px;">
+                                <input type="file" name="attachments" multiple="multiple"/>
+                            </div>
+                            <div class="actions" style="margin-top:8px;">
+                                <button type="submit" class="btn btn-primary">Yorum Gönder</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <template id="portal_teams">
+        <t t-call="it_ticket_system.portal_layout">
+            <t t-set="page_title" t-value="'Ekipler'"/>
+            <div class="card">
+                <table class="ticket-table">
+                    <thead><tr><th>Ad</th><th>Lider</th><th>Açık</th><th>Atanmamış</th><th>Geciken</th></tr></thead>
+                    <tbody>
+                        <tr t-foreach="teams" t-as="team">
+                            <td><t t-esc="team.name"/></td>
+                            <td><t t-esc="team.leader_id.name if team.leader_id else '-'"/></td>
+                            <td><t t-esc="team.ticket_count"/></td>
+                            <td><t t-esc="team.unassigned_count"/></td>
+                            <td><t t-esc="team.overdue_count"/></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </t>
+    </template>
+
+    <template id="portal_categories">
+        <t t-call="it_ticket_system.portal_layout">
+            <t t-set="page_title" t-value="'Kategoriler'"/>
+            <div class="card">
+                <table class="ticket-table">
+                    <thead><tr><th>Ad</th><th>Açıklama</th><th>Talepler</th><th>Aktif</th></tr></thead>
+                    <tbody>
+                        <tr t-foreach="categories" t-as="category">
+                            <td><t t-esc="category.name"/></td>
+                            <td><t t-esc="category.description or '-'"/></td>
+                            <td><t t-esc="category.ticket_count"/></td>
+                            <td><t t-esc="'Evet' if category.active else 'Hayır'"/></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </t>
+    </template>
+
+    <template id="portal_tags">
+        <t t-call="it_ticket_system.portal_layout">
+            <t t-set="page_title" t-value="'Etiketler'"/>
+            <div class="card chips">
+                <span class="badge b-muted" t-foreach="tags" t-as="tag">
+                    <t t-esc="tag.name"/>
+                </span>
+            </div>
+        </t>
+    </template>
+
+    <template id="portal_sla">
+        <t t-call="it_ticket_system.portal_layout">
+            <t t-set="page_title" t-value="'SLA Politikalari'"/>
+            <div class="card">
+                <table class="ticket-table">
+                    <thead><tr><th>Ad</th><th>Ekip</th><th>Önem</th><th>Öncelik</th><th>İlk Dönüş(s)</th><th>Çözüm(s)</th></tr></thead>
+                    <tbody>
+                        <tr t-foreach="slas" t-as="sla">
+                            <td><t t-esc="sla.name"/></td>
+                            <td><t t-esc="sla.team_id.name if sla.team_id else '-'"/></td>
+                            <td><t t-esc="sla.severity or '-'"/></td>
+                            <td><t t-esc="sla.priority or '-'"/></td>
+                            <td><t t-esc="sla.max_response_hours"/></td>
+                            <td><t t-esc="sla.max_resolution_hours"/></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </t>
+    </template>
+
+    <template id="portal_users">
+        <t t-call="it_ticket_system.portal_layout">
+            <t t-set="page_title" t-value="'Kullanıcılar'"/>
+            <div class="card">
+                <p t-if="status_message" t-att-class="'badge b-ok' if status_kind == 'ok' else 'badge b-danger'">
+                    <t t-esc="status_message"/>
+                </p>
+                <table class="ticket-table">
+                    <thead><tr><th>Ad</th><th>E-posta</th><th>IT Destek</th><th>Müsait</th><th>Düzenle</th></tr></thead>
+                    <tbody>
+                        <tr t-foreach="users" t-as="u">
+                            <td><t t-esc="u.name"/></td>
+                            <td><t t-esc="u.email or '-'"/></td>
+                            <td><t t-esc="'Evet' if u.is_it_support else 'Hayır'"/></td>
+                            <td><t t-esc="'Evet' if u.it_available else 'Hayır'"/></td>
+                            <td>
+                                <form t-att-action="'/it/users/%s/update' % u.id" method="post" class="actions">
+                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                    <label>
+                                        <input type="checkbox" name="is_it_support" value="1" t-att-checked="'checked' if u.is_it_support else None"/> IT
+                                    </label>
+                                    <label>
+                                        <input type="checkbox" name="it_available" value="1" t-att-checked="'checked' if u.it_available else None"/> Müsait
+                                    </label>
+                                    <button type="submit" class="btn btn-primary">Kaydet</button>
+                                </form>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </t>
+    </template>
+</odoo>
+
+

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_users_form_it_ticket_system" model="ir.ui.view">
+        <field name="name">res.users.form.it.ticket.system</field>
+        <field name="model">res.users</field>
+        <field name="inherit_id" ref="base.view_users_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='access_rights']" position="attributes">
+                <attribute name="string">Roller ve Yetkiler</attribute>
+            </xpath>
+            <xpath expr="//page[@name='access_rights']/group" position="inside">
+                <group string="IT Destek Ayarlari">
+                    <field name="is_it_support" string="IT Personeli"/>
+                    <field name="it_available" string="Müsaitlik Durumu" invisible="not is_it_support"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>

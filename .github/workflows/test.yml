@@ -1,0 +1,13 @@
+name: test
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install the module and run its tests
+        run: >
+          docker compose run --rm odoo odoo -d it_ticket -i it_ticket_system
+          --test-enable --test-tags /it_ticket_system --stop-after-init

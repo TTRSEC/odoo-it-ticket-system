@@ -1,0 +1,735 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ══════════════════════════════════════════════════════════════
+         TICKET VIEWS
+         ══════════════════════════════════════════════════════════════ -->
+
+    <!-- ── List View ─────────────────────────────────────────────── -->
+    <record id="view_it_helpdesk_ticket_list" model="ir.ui.view">
+        <field name="name">it.helpdesk.ticket.list</field>
+        <field name="model">it.helpdesk.ticket</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="is_overdue == True"
+                  decoration-warning="severity == 'critical'"
+                  decoration-info="state == 'new'">
+                <field name="ticket_number" optional="show"/>
+                <field name="name"/>
+                <field name="category_id" optional="show"/>
+                <field name="team_id" optional="show"/>
+                <field name="priority" widget="priority" optional="show"/>
+                <field name="severity" optional="show"/>
+                <field name="sla_status" widget="badge"
+                       decoration-success="sla_status == 'on_track'"
+                       decoration-warning="sla_status == 'at_risk'"
+                       decoration-danger="sla_status == 'failed'"
+                       optional="show"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'resolved'"
+                       decoration-info="state == 'new'"
+                       decoration-warning="state == 'waiting'"
+                       decoration-danger="state == 'cancelled'"/>
+                <field name="assigned_it_user_id" widget="many2one_avatar_user" optional="show"/>
+                <field name="requester_id" widget="many2one_avatar_user" optional="show"/>
+                <field name="deadline" optional="show"/>
+                <field name="create_date" optional="hide"/>
+                <field name="tag_ids" widget="many2many_tags" options="{'color_field': 'color'}" optional="hide"/>
+                <field name="is_overdue" column_invisible="True"/>
+                <field name="time_to_resolve" optional="hide"/>
+                <field name="attachment_count" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ── Kanban View ───────────────────────────────────────────── -->
+    <record id="view_it_helpdesk_ticket_kanban" model="ir.ui.view">
+        <field name="name">it.helpdesk.ticket.kanban</field>
+        <field name="model">it.helpdesk.ticket</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state" class="o_kanban_small_column">
+                <field name="name"/>
+                <field name="ticket_number"/>
+                <field name="category_id"/>
+                <field name="team_id"/>
+                <field name="priority"/>
+                <field name="severity"/>
+                <field name="state"/>
+                <field name="sla_status"/>
+                <field name="assigned_it_user_id"/>
+                <field name="requester_id"/>
+                <field name="deadline"/>
+                <field name="is_overdue"/>
+                <field name="color"/>
+                <field name="kanban_state"/>
+                <field name="tag_ids"/>
+                <field name="attachment_count"/>
+                <templates>
+                    <t t-name="card">
+                        <div t-attf-class="oe_kanban_color_#{kanban_getcolor(record.color.raw_value)}">
+                            <div class="o_kanban_card_header">
+                                <div class="o_kanban_card_header_title">
+                                    <field name="priority" widget="priority"/>
+                                    <span class="o_text_overflow fw-bold">
+                                        <field name="ticket_number"/>
+                                        <field name="name"/>
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="o_kanban_card_content">
+                                <div class="mb-1" t-if="record.category_id.value">
+                                    <span class="badge text-bg-info">
+                                        <field name="category_id"/>
+                                    </span>
+                                </div>
+                                <div class="mb-1" t-if="record.team_id.value">
+                                    <small class="text-muted">Ekip: </small>
+                                    <field name="team_id"/>
+                                </div>
+                                <div class="mb-1" t-if="record.severity.value">
+                                    <small class="text-muted">Önem: </small>
+                                    <field name="severity"/>
+                                </div>
+                                <div class="mb-1" t-if="record.sla_status.value">
+                                    <span t-if="record.sla_status.raw_value == 'on_track'"
+                                          class="badge text-bg-success">SLA: Yolda</span>
+                                    <span t-if="record.sla_status.raw_value == 'at_risk'"
+                                          class="badge text-bg-warning">SLA: Riskte</span>
+                                    <span t-if="record.sla_status.raw_value == 'failed'"
+                                          class="badge text-bg-danger">SLA: İhlal</span>
+                                </div>
+                                <div class="mb-1" t-if="record.deadline.value">
+                                    <small class="text-muted">Son Tarih: </small>
+                                    <field name="deadline"/>
+                                    <span t-if="record.is_overdue.raw_value"
+                                          class="badge text-bg-danger ms-1">Gecikmiş</span>
+                                </div>
+                                <field name="tag_ids" widget="many2many_tags"
+                                       options="{'color_field': 'color'}"/>
+                            </div>
+                            <div class="o_kanban_card_footer">
+                                <div class="o_kanban_record_bottom">
+                                    <div class="oe_kanban_bottom_left">
+                                        <field name="activity_ids" widget="kanban_activity"/>
+                                        <span t-if="record.attachment_count.raw_value"
+                                              class="badge text-bg-secondary ms-1">
+                                            📎 <t t-out="record.attachment_count.value"/>
+                                        </span>
+                                    </div>
+                                    <div class="oe_kanban_bottom_right">
+                                        <field name="assigned_it_user_id"
+                                               widget="many2one_avatar_user"/>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- ── Form View ─────────────────────────────────────────────── -->
+    <record id="view_it_helpdesk_ticket_form" model="ir.ui.view">
+        <field name="name">it.helpdesk.ticket.form</field>
+        <field name="model">it.helpdesk.ticket</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_start" string="Başlat"
+                            type="object" class="btn-primary"
+                            invisible="state != 'new'"/>
+                    <button name="action_wait" string="Beklet"
+                            type="object" class="btn-warning"
+                            invisible="state not in ('new', 'in_progress')"/>
+                    <button name="action_resolve" string="Çöz"
+                            type="object" class="btn-success"
+                            invisible="state not in ('in_progress', 'waiting')"/>
+                    <button name="action_close" string="Kapat"
+                            type="object" class="btn-secondary"
+                            invisible="state != 'resolved'"/>
+                    <button name="action_reopen" string="Yeniden Aç"
+                            type="object" class="btn-warning"
+                            invisible="state not in ('resolved', 'closed', 'cancelled')"/>
+                    <button name="action_cancel" string="İptal"
+                            type="object" class="btn-danger"
+                            invisible="state in ('closed', 'cancelled')"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="new,in_progress,resolved,closed"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_attachments"
+                                type="object" class="oe_stat_button"
+                                icon="fa-paperclip">
+                            <field name="attachment_count" string="Ekler"
+                                   widget="statinfo"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Gecikmiş"
+                            bg_color="text-bg-danger"
+                            invisible="is_overdue == False"/>
+                    <widget name="web_ribbon" title="SLA İhlal"
+                            bg_color="text-bg-warning"
+                            invisible="sla_status != 'failed'"/>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="ticket_number" readonly="1" class="me-2"/>
+                            <field name="name" placeholder="Talep Başlığı..."/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="category_id"
+                                   options="{'no_create': False}"/>
+                            <field name="team_id"/>
+                            <field name="priority" widget="priority"/>
+                            <field name="severity"/>
+                            <field name="tag_ids" widget="many2many_tags"
+                                   options="{'color_field': 'color', 'no_create_edit': False}"/>
+                        </group>
+                        <group>
+                            <field name="requester_id"
+                                   widget="many2one_avatar_user" readonly="1"/>
+                            <field name="assigned_it_user_id"
+                                   widget="many2one_avatar_user"/>
+                            <field name="routing_rule_id" readonly="1"/>
+                            <field name="deadline"/>
+                            <field name="sla_id" readonly="1"/>
+                            <field name="sla_status" widget="badge"
+                                   decoration-success="sla_status == 'on_track'"
+                                   decoration-warning="sla_status == 'at_risk'"
+                                   decoration-danger="sla_status == 'failed'"/>
+                            <field name="is_overdue" invisible="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Açıklama" name="page_description">
+                            <field name="description"
+                                   placeholder="Sorunu detaylı açıklayın..."/>
+                            <separator string="Ekler"/>
+                            <field name="attachment_ids" widget="many2many_binary"
+                                   string="Files"/>
+                        </page>
+                        <page string="Çözüm" name="page_resolution">
+                            <group>
+                                <field name="resolution_notes"
+                                       placeholder="Çözüm için yapılanları açıklayın..."/>
+                            </group>
+                        </page>
+                        <page string="İç Notlar" name="page_internal"
+                              groups="it_ticket_system.group_it_support,base.group_system">
+                            <group>
+                                <field name="internal_notes"
+                                       placeholder="İç notlar (yalnızca IT ekibi)..."/>
+                            </group>
+                        </page>
+                        <page string="SLA ve Süre" name="page_sla_time">
+                            <group>
+                                <group string="SLA Son Tarihleri">
+                                    <field name="sla_deadline_response" readonly="1"/>
+                                    <field name="sla_deadline_resolution" readonly="1"/>
+                                </group>
+                                <group string="Tarihler">
+                                    <field name="create_date" readonly="1"/>
+                                    <field name="response_date" readonly="1"/>
+                                    <field name="resolution_date" readonly="1"/>
+                                    <field name="closed_date" readonly="1"/>
+                                </group>
+                            </group>
+                            <group>
+                                <group string="Metrikler">
+                                    <field name="time_to_respond"/>
+                                    <field name="time_to_resolve"/>
+                                </group>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- ── Search View ───────────────────────────────────────────── -->
+    <record id="view_it_helpdesk_ticket_search" model="ir.ui.view">
+        <field name="name">it.helpdesk.ticket.search</field>
+        <field name="model">it.helpdesk.ticket</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" string="Başlık / Numara"
+                       filter_domain="['|', ('name', 'ilike', self), ('ticket_number', 'ilike', self)]"/>
+                <field name="category_id"/>
+                <field name="team_id"/>
+                <field name="assigned_it_user_id"/>
+                <field name="requester_id"/>
+                <field name="tag_ids"/>
+                <separator/>
+                <filter string="Açık" name="open_tickets"
+                        domain="[('state', 'not in', ['resolved', 'closed', 'cancelled'])]"/>
+                <filter string="Taleplerim" name="my_tickets"
+                        domain="[('requester_id', '=', uid)]"/>
+                <filter string="Bana Atanan" name="assigned_to_me"
+                        domain="[('assigned_it_user_id', '=', uid)]"/>
+                <filter string="Atanmamış" name="unassigned"
+                        domain="[('assigned_it_user_id', '=', False)]"/>
+                <separator/>
+                <filter string="Kritik" name="critical_tickets"
+                        domain="[('severity', '=', 'critical')]"/>
+                <filter string="Acil" name="urgent_tickets"
+                        domain="[('priority', '=', '3')]"/>
+                <filter string="Gecikmiş" name="overdue_tickets"
+                        domain="[('is_overdue', '=', True)]"/>
+                <filter string="SLA İhlal" name="sla_failed"
+                        domain="[('sla_status', '=', 'failed')]"/>
+                <filter string="SLA Riskte" name="sla_at_risk"
+                        domain="[('sla_status', '=', 'at_risk')]"/>
+                <separator/>
+                <group expand="0" string="Grupla">
+                    <filter string="Durum" name="group_state"
+                            context="{'group_by': 'state'}"/>
+                    <filter string="Ekip" name="group_team"
+                            context="{'group_by': 'team_id'}"/>
+                    <filter string="Kategori" name="group_category"
+                            context="{'group_by': 'category_id'}"/>
+                    <filter string="Önem" name="group_severity"
+                            context="{'group_by': 'severity'}"/>
+                    <filter string="Öncelik" name="group_priority"
+                            context="{'group_by': 'priority'}"/>
+                    <filter string="Atanan" name="group_assigned"
+                            context="{'group_by': 'assigned_it_user_id'}"/>
+                    <filter string="SLA Durum" name="group_sla"
+                            context="{'group_by': 'sla_status'}"/>
+                    <filter string="Oluşturulma" name="group_create_date"
+                            context="{'group_by': 'create_date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ── Pivot View ────────────────────────────────────────────── -->
+    <record id="view_it_helpdesk_ticket_pivot" model="ir.ui.view">
+        <field name="name">it.helpdesk.ticket.pivot</field>
+        <field name="model">it.helpdesk.ticket</field>
+        <field name="arch" type="xml">
+            <pivot string="IT Talepleri">
+                <field name="state" type="col"/>
+                <field name="category_id" type="row"/>
+                <field name="time_to_resolve" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <!-- ── Graph View ────────────────────────────────────────────── -->
+    <record id="view_it_helpdesk_ticket_graph" model="ir.ui.view">
+        <field name="name">it.helpdesk.ticket.graph</field>
+        <field name="model">it.helpdesk.ticket</field>
+        <field name="arch" type="xml">
+            <graph string="IT Talepleri" type="bar">
+                <field name="state"/>
+                <field name="category_id"/>
+            </graph>
+        </field>
+    </record>
+
+    <!-- ── Ticket Action ─────────────────────────────────────────── -->
+    <record id="action_it_helpdesk_tickets" model="ir.actions.act_window">
+        <field name="name">IT Talepleri</field>
+        <field name="res_model">it.helpdesk.ticket</field>
+        <field name="view_mode">kanban,list,form,pivot,graph</field>
+        <field name="search_view_id" ref="view_it_helpdesk_ticket_search"/>
+        <field name="context">{'search_default_open_tickets': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Yeni bir IT talebi oluşturun
+            </p>
+            <p>
+                IT destek taleplerini gönderin ve ilerlemelerini takip edin.
+            </p>
+        </field>
+    </record>
+
+    <!-- ══════════════════════════════════════════════════════════════
+         TEAM VIEWS
+         ══════════════════════════════════════════════════════════════ -->
+
+    <record id="view_it_ticket_team_list" model="ir.ui.view">
+        <field name="name">it.ticket.team.list</field>
+        <field name="model">it.ticket.team</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="leader_id" widget="many2one_avatar_user"/>
+                <field name="ticket_count" string="Açık"/>
+                <field name="unassigned_count" string="Atanmamış"/>
+                <field name="overdue_count" string="Gecikmiş"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_it_ticket_team_form" model="ir.ui.view">
+        <field name="name">it.ticket.team.form</field>
+        <field name="model">it.ticket.team</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button type="object" name="action_view_team_tickets"
+                                class="oe_stat_button" icon="fa-ticket">
+                            <field name="ticket_count" string="Açık Talepler"
+                                   widget="statinfo"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="Ekip Name..."/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="leader_id" widget="many2one_avatar_user"/>
+                            <field name="alias_email"/>
+                            <field name="active"/>
+                        </group>
+                        <group>
+                            <field name="ticket_count_all"/>
+                            <field name="unassigned_count"/>
+                            <field name="overdue_count"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Üyeler">
+                            <field name="member_ids" widget="many2many_tags"
+                                   options="{'color_field': 'color'}"/>
+                        </page>
+                        <page string="Açıklama">
+                            <field name="description"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_it_ticket_team_kanban" model="ir.ui.view">
+        <field name="name">it.ticket.team.kanban</field>
+        <field name="model">it.ticket.team</field>
+        <field name="arch" type="xml">
+            <kanban class="o_kanban_dashboard">
+                <field name="name"/>
+                <field name="leader_id"/>
+                <field name="ticket_count"/>
+                <field name="unassigned_count"/>
+                <field name="overdue_count"/>
+                <field name="color"/>
+                <templates>
+                    <t t-name="card">
+                        <div>
+                            <div class="o_kanban_card_header">
+                                <div class="o_kanban_card_header_title fw-bold fs-5">
+                                    <field name="name"/>
+                                </div>
+                            </div>
+                            <div class="o_kanban_card_content mt-2">
+                                <div class="d-flex justify-content-between mb-1">
+                                    <span>Açık Talepler</span>
+                                    <span class="fw-bold"><field name="ticket_count"/></span>
+                                </div>
+                                <div class="d-flex justify-content-between mb-1">
+                                    <span>Atanmamış</span>
+                                    <span class="fw-bold text-warning"><field name="unassigned_count"/></span>
+                                </div>
+                                <div class="d-flex justify-content-between mb-1">
+                                    <span>Gecikmiş</span>
+                                    <span class="fw-bold text-danger"><field name="overdue_count"/></span>
+                                </div>
+                            </div>
+                            <div class="o_kanban_card_footer mt-2">
+                                <field name="leader_id" widget="many2one_avatar_user"/>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="action_it_ticket_teams" model="ir.actions.act_window">
+        <field name="name">Ekips</field>
+        <field name="res_model">it.ticket.team</field>
+        <field name="view_mode">kanban,list,form</field>
+    </record>
+
+    <!-- ══════════════════════════════════════════════════════════════
+         SLA VIEWS
+         ══════════════════════════════════════════════════════════════ -->
+
+    <record id="view_it_ticket_sla_list" model="ir.ui.view">
+        <field name="name">it.ticket.sla.list</field>
+        <field name="model">it.ticket.sla</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="team_id"/>
+                <field name="severity"/>
+                <field name="priority"/>
+                <field name="max_response_hours"/>
+                <field name="max_resolution_hours"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_it_ticket_sla_form" model="ir.ui.view">
+        <field name="name">it.ticket.sla.form</field>
+        <field name="model">it.ticket.sla</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <group string="Politika">
+                            <field name="name"/>
+                            <field name="sequence"/>
+                            <field name="active"/>
+                        </group>
+                        <group string="Hedefler">
+                            <field name="max_response_hours"/>
+                            <field name="max_resolution_hours"/>
+                        </group>
+                    </group>
+                    <group string="Koşullar">
+                        <group>
+                            <field name="team_id"/>
+                            <field name="category_ids" widget="many2many_tags"/>
+                        </group>
+                        <group>
+                            <field name="severity"/>
+                            <field name="priority"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="description"/>
+                    </group>
+                    <group string="Mesai Saatleri">
+                        <group>
+                            <field name="workday_start_hour"/>
+                            <field name="workday_end_hour"/>
+                            <field name="holiday_ids" widget="many2many_tags"/>
+                        </group>
+                        <group>
+                            <field name="work_monday"/>
+                            <field name="work_tuesday"/>
+                            <field name="work_wednesday"/>
+                            <field name="work_thursday"/>
+                            <field name="work_friday"/>
+                            <field name="work_saturday"/>
+                            <field name="work_sunday"/>
+                        </group>
+                    </group>
+                    <group string="Eskalasyon">
+                        <group>
+                            <field name="escalate_to_team_leader"/>
+                            <field name="escalation_user_ids" widget="many2many_tags"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_it_ticket_sla" model="ir.actions.act_window">
+        <field name="name">SLA Politikaları</field>
+        <field name="res_model">it.ticket.sla</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- ROUTING RULE VIEWS -->
+    <record id="view_it_ticket_routing_rule_list" model="ir.ui.view">
+        <field name="name">it.ticket.routing.rule.list</field>
+        <field name="model">it.ticket.routing.rule</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="category_id"/>
+                <field name="location_keyword"/>
+                <field name="application_keyword"/>
+                <field name="team_id"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_it_ticket_routing_rule_form" model="ir.ui.view">
+        <field name="name">it.ticket.routing.rule.form</field>
+        <field name="model">it.ticket.routing.rule</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="sequence"/>
+                            <field name="active"/>
+                        </group>
+                        <group>
+                            <field name="category_id"/>
+                            <field name="location_keyword"/>
+                            <field name="application_keyword"/>
+                            <field name="team_id"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_it_ticket_routing_rules" model="ir.actions.act_window">
+        <field name="name">Yönlendirme Kuralları</field>
+        <field name="res_model">it.ticket.routing.rule</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- HOLIDAY VIEWS -->
+    <record id="view_it_ticket_holiday_list" model="ir.ui.view">
+        <field name="name">it.ticket.holiday.list</field>
+        <field name="model">it.ticket.holiday</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_it_ticket_holidays" model="ir.actions.act_window">
+        <field name="name">Tatil Takvimi</field>
+        <field name="res_model">it.ticket.holiday</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <!-- ══════════════════════════════════════════════════════════════
+         CATEGORY VIEWS
+         ══════════════════════════════════════════════════════════════ -->
+
+    <record id="view_it_ticket_category_list" model="ir.ui.view">
+        <field name="name">it.ticket.category.list</field>
+        <field name="model">it.ticket.category</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="description"/>
+                <field name="color" widget="color_picker"/>
+                <field name="ticket_count"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_it_ticket_category_form" model="ir.ui.view">
+        <field name="name">it.ticket.category.form</field>
+        <field name="model">it.ticket.category</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="sequence"/>
+                            <field name="color" widget="color_picker"/>
+                        </group>
+                        <group>
+                            <field name="active"/>
+                            <field name="ticket_count"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="description"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_it_ticket_categories" model="ir.actions.act_window">
+        <field name="name">Kategoriler</field>
+        <field name="res_model">it.ticket.category</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- ══════════════════════════════════════════════════════════════
+         TAG VIEWS
+         ══════════════════════════════════════════════════════════════ -->
+
+    <record id="view_it_ticket_tag_list" model="ir.ui.view">
+        <field name="name">it.ticket.tag.list</field>
+        <field name="model">it.ticket.tag</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="name"/>
+                <field name="color" widget="color_picker"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_it_ticket_tags" model="ir.actions.act_window">
+        <field name="name">Etiketler</field>
+        <field name="res_model">it.ticket.tag</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <!-- ══════════════════════════════════════════════════════════════
+         ADMIN HOME ACTION
+         ══════════════════════════════════════════════════════════════ -->
+
+    <record id="action_it_admin_home" model="ir.actions.act_url">
+        <field name="name">Yönetici Paneli</field>
+        <field name="url">/it</field>
+        <field name="target">self</field>
+    </record>
+
+    <!-- ══════════════════════════════════════════════════════════════
+         MENUS
+         ══════════════════════════════════════════════════════════════ -->
+
+    <menuitem id="menu_it_admin_home" name="Yönetici Paneli"
+              action="action_it_admin_home" sequence="59"
+              groups="base.group_system"/>
+
+    <!-- Root menu -->
+    <menuitem id="menu_it_helpdesk_root" name="IT Talepleri"
+              sequence="60" groups="base.group_user"/>
+
+    <!-- Main items -->
+    <menuitem id="menu_it_helpdesk_tickets" name="Talepler"
+              parent="menu_it_helpdesk_root"
+              action="action_it_helpdesk_tickets" sequence="10"/>
+    <menuitem id="menu_it_helpdesk_teams" name="Ekips"
+              parent="menu_it_helpdesk_root"
+              action="action_it_ticket_teams" sequence="20"/>
+
+    <!-- Yapılandırma sub-menu -->
+    <menuitem id="menu_it_helpdesk_config" name="Yapılandırma"
+              parent="menu_it_helpdesk_root" sequence="90"
+              groups="base.group_system"/>
+    <menuitem id="menu_it_ticket_categories" name="Kategoriler"
+              parent="menu_it_helpdesk_config"
+              action="action_it_ticket_categories" sequence="10"/>
+    <menuitem id="menu_it_ticket_tags" name="Etiketler"
+              parent="menu_it_helpdesk_config"
+              action="action_it_ticket_tags" sequence="20"/>
+    <menuitem id="menu_it_ticket_sla" name="SLA Politikaları"
+              parent="menu_it_helpdesk_config"
+              action="action_it_ticket_sla" sequence="30"/>
+    <menuitem id="menu_it_ticket_routing_rules" name="Yönlendirme Kuralları"
+              parent="menu_it_helpdesk_config"
+              action="action_it_ticket_routing_rules" sequence="40"/>
+    <menuitem id="menu_it_ticket_holidays" name="Tatil Takvimi"
+              parent="menu_it_helpdesk_config"
+              action="action_it_ticket_holidays" sequence="50"/>
+
+</odoo>
+

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- Default SLA policies -->
+        <record id="sla_critical" model="it.ticket.sla">
+            <field name="name">Critical Severity SLA</field>
+            <field name="sequence">1</field>
+            <field name="severity">critical</field>
+            <field name="max_response_hours">1</field>
+            <field name="max_resolution_hours">4</field>
+            <field name="description">SLA for critical severity tickets: 1h response, 4h resolution</field>
+        </record>
+        <record id="sla_high" model="it.ticket.sla">
+            <field name="name">High Severity SLA</field>
+            <field name="sequence">2</field>
+            <field name="severity">high</field>
+            <field name="max_response_hours">2</field>
+            <field name="max_resolution_hours">8</field>
+            <field name="description">SLA for high severity tickets: 2h response, 8h resolution</field>
+        </record>
+        <record id="sla_medium" model="it.ticket.sla">
+            <field name="name">Medium Severity SLA</field>
+            <field name="sequence">3</field>
+            <field name="severity">medium</field>
+            <field name="max_response_hours">4</field>
+            <field name="max_resolution_hours">24</field>
+            <field name="description">SLA for medium severity tickets: 4h response, 24h resolution</field>
+        </record>
+        <record id="sla_default" model="it.ticket.sla">
+            <field name="name">Default SLA</field>
+            <field name="sequence">99</field>
+            <field name="max_response_hours">8</field>
+            <field name="max_resolution_hours">48</field>
+            <field name="description">Default SLA for all tickets: 8h response, 48h resolution</field>
+        </record>
+    </data>
+</odoo>

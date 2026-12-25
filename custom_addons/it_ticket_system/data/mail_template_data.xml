@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- Notification: Ticket Created -->
+        <record id="mail_template_ticket_created" model="mail.template">
+            <field name="name">IT Ticket: Created</field>
+            <field name="model_id" ref="model_it_helpdesk_ticket"/>
+            <field name="subject">{{ object.ticket_number }} — New IT Ticket: {{ object.name }}</field>
+            <field name="email_from">{{ (object.company_id.email or user.email) }}</field>
+            <field name="email_to">{{ object.requester_id.partner_id.email }}</field>
+            <field name="body_html"><![CDATA[
+<div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+    <div style="background: #1a1a2e; color: #fff; padding: 20px; border-radius: 8px 8px 0 0;">
+        <h2 style="margin: 0;">🎫 IT Ticket Created</h2>
+    </div>
+    <div style="padding: 20px; border: 1px solid #e5e7eb; border-top: none; border-radius: 0 0 8px 8px;">
+        <table style="width: 100%; border-collapse: collapse;">
+            <tr>
+                <td style="padding: 8px 0; font-weight: bold; width: 140px;">Ticket #:</td>
+                <td style="padding: 8px 0;">{{ object.ticket_number }}</td>
+            </tr>
+            <tr>
+                <td style="padding: 8px 0; font-weight: bold;">Title:</td>
+                <td style="padding: 8px 0;">{{ object.name }}</td>
+            </tr>
+            <tr>
+                <td style="padding: 8px 0; font-weight: bold;">Category:</td>
+                <td style="padding: 8px 0;">{{ object.category_id.name or 'N/A' }}</td>
+            </tr>
+            <tr>
+                <td style="padding: 8px 0; font-weight: bold;">Priority:</td>
+                <td style="padding: 8px 0;">{{ object.priority }}</td>
+            </tr>
+            <tr>
+                <td style="padding: 8px 0; font-weight: bold;">Severity:</td>
+                <td style="padding: 8px 0;">{{ object.severity }}</td>
+            </tr>
+            <tr>
+                <td style="padding: 8px 0; font-weight: bold;">Assigned To:</td>
+                <td style="padding: 8px 0;">{{ object.assigned_it_user_id.name or 'Unassigned' }}</td>
+            </tr>
+            <tr>
+                <td style="padding: 8px 0; font-weight: bold;">Deadline:</td>
+                <td style="padding: 8px 0;">{{ object.deadline or 'Not set' }}</td>
+            </tr>
+        </table>
+        <hr style="border: none; border-top: 1px solid #e5e7eb; margin: 16px 0;"/>
+        <p style="color: #6b7280; font-size: 13px;">
+            You can track your ticket status in the IT Tickets portal.
+        </p>
+    </div>
+</div>
+            ]]></field>
+            <field name="auto_delete" eval="True"/>
+        </record>
+
+        <!-- Notification: Ticket Assigned -->
+        <record id="mail_template_ticket_assigned" model="mail.template">
+            <field name="name">IT Ticket: Assigned to You</field>
+            <field name="model_id" ref="model_it_helpdesk_ticket"/>
+            <field name="subject">{{ object.ticket_number }} — Assigned: {{ object.name }}</field>
+            <field name="email_from">{{ (object.company_id.email or user.email) }}</field>
+            <field name="email_to">{{ object.assigned_it_user_id.partner_id.email }}</field>
+            <field name="body_html"><![CDATA[
+<div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+    <div style="background: #0f3460; color: #fff; padding: 20px; border-radius: 8px 8px 0 0;">
+        <h2 style="margin: 0;">📋 Ticket Assigned to You</h2>
+    </div>
+    <div style="padding: 20px; border: 1px solid #e5e7eb; border-top: none; border-radius: 0 0 8px 8px;">
+        <p><strong>{{ object.ticket_number }}</strong> — {{ object.name }}</p>
+        <table style="width: 100%; border-collapse: collapse;">
+            <tr>
+                <td style="padding: 8px 0; font-weight: bold; width: 140px;">Requester:</td>
+                <td style="padding: 8px 0;">{{ object.requester_id.name }}</td>
+            </tr>
+            <tr>
+                <td style="padding: 8px 0; font-weight: bold;">Category:</td>
+                <td style="padding: 8px 0;">{{ object.category_id.name or 'N/A' }}</td>
+            </tr>
+            <tr>
+                <td style="padding: 8px 0; font-weight: bold;">Severity:</td>
+                <td style="padding: 8px 0;">{{ object.severity }}</td>
+            </tr>
+            <tr>
+                <td style="padding: 8px 0; font-weight: bold;">Deadline:</td>
+                <td style="padding: 8px 0;">{{ object.deadline or 'Not set' }}</td>
+            </tr>
+        </table>
+    </div>
+</div>
+            ]]></field>
+            <field name="auto_delete" eval="True"/>
+        </record>
+
+        <!-- Notification: Ticket Resolved -->
+        <record id="mail_template_ticket_resolved" model="mail.template">
+            <field name="name">IT Ticket: Resolved</field>
+            <field name="model_id" ref="model_it_helpdesk_ticket"/>
+            <field name="subject">{{ object.ticket_number }} — Resolved: {{ object.name }}</field>
+            <field name="email_from">{{ (object.company_id.email or user.email) }}</field>
+            <field name="email_to">{{ object.requester_id.partner_id.email }}</field>
+            <field name="body_html"><![CDATA[
+<div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+    <div style="background: #16a34a; color: #fff; padding: 20px; border-radius: 8px 8px 0 0;">
+        <h2 style="margin: 0;">✅ Ticket Resolved</h2>
+    </div>
+    <div style="padding: 20px; border: 1px solid #e5e7eb; border-top: none; border-radius: 0 0 8px 8px;">
+        <p><strong>{{ object.ticket_number }}</strong> — {{ object.name }}</p>
+        <p>Your ticket has been resolved.</p>
+        <p style="color: #6b7280; font-size: 13px;">
+            If this issue is not fully resolved, you can reopen the ticket.
+        </p>
+    </div>
+</div>
+            ]]></field>
+            <field name="auto_delete" eval="True"/>
+        </record>
+    </data>
+</odoo>
